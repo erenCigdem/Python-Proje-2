@@ -157,6 +157,71 @@ def ders_sil():
     else:
         print("\n[!] Geçersiz ders numarası girdiniz!")
 
+def harf_ve_katsayi(ortalama):
+    if ortalama >= 90:
+        return "AA", 4.00
+    elif ortalama >= 80:
+        return "BA", 3.50
+    elif ortalama >= 70:
+        return "BB", 3.00
+    elif ortalama >= 65:
+        return "CB", 2.50
+    elif ortalama >= 60:
+        return "CC", 2.00
+    elif ortalama >= 55:
+        return "DC", 1.50
+    elif ortalama >= 50:
+        return "DD", 1.00
+    elif ortalama >= 41:
+        return "FD", 0.50
+    else:
+        return "FF", 0.00
+
+def gno_hesapla():
+    print("\n--- DÖNEM GNO (GPA) VE BAŞARI RAPORU ---")
+
+    if not os.path.exists(dosya_adi):
+        print("[!] Henüz kayıtlı hiçbir ders bulunmuyor.")
+        return
+
+    with open(dosya_adi, "r", encoding="utf-8") as dosya:
+        satirlar = dosya.readlines()
+        if len(satirlar) == 0:
+            print("[!] Hesaplanacak ders yok.")
+            return
+
+    toplam_kredi = 0
+    toplam_puan = 0.0
+    ders_sayisi = 0
+
+    for satir in satirlar:
+        if satir.strip() == "":
+            continue
+        parcalar = satir.strip().split("|")
+        ders_adi = parcalar[0]
+        kredi = int(parcalar[1])
+        vize = float(parcalar[2])
+        final = float(parcalar[3])
+        ortalama = (vize * 0.4) + (final * 0.6)
+        harf, katsayi = harf_ve_katsayi(ortalama)
+        print(f"- {ders_adi:<22} | Ort: {ortalama:5.1f} | Harf: {harf} ({katsayi:.2f})")
+        toplam_kredi += kredi
+        toplam_puan += kredi * katsayi
+        ders_sayisi += 1
+
+    if toplam_kredi > 0:
+        gno = toplam_puan / toplam_kredi
+        print("-" * 60)
+        print(f"Toplam Ders Sayısı: {ders_sayisi}, Toplam Kredi: {toplam_kredi}, Dönem GNO: {gno:.2f} / 4.00")
+        if gno >= 3.50:
+            print("Durum: Yüksek Onur Öğrencisi!")
+        elif gno >= 3.00:
+            print("Durum: Onur Öğrencisi!")
+        elif gno >= 2.00:
+            print("Durum: Başarılı")
+        else:
+            print("Durum: Akademik Uyarı (GNO 2.00 altında)")
+
 def anamenu():
     while True:
         print("\n")
@@ -166,7 +231,7 @@ def anamenu():
         print("║  1- Yeni Ders Ekle                      ║")
         print("║  2- Tüm Dersleri Listele                ║")
         print("║  3- Ders Ara                            ║")
-        print("║  4- Ders Bilgisi / Not Güncelle         ║")
+        print("║  4- Not Güncelle                        ║")
         print("║  5- Ders Sil                            ║")
         print("║  6- Dönem GNO (GPA) Hesapla             ║")
         print("║  7- Çıkış                               ║")
@@ -185,7 +250,7 @@ def anamenu():
         elif secim == "5":
             ders_sil()
         elif secim == "6":
-            print("\n>>> GNO hesaplama özelliği sonraki adımda eklenecek...")
+            gno_hesapla()
         elif secim == "7":
             print("\nProgramdan çıkılıyor... Başarılar dileriz!")
             break
