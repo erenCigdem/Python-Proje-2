@@ -75,7 +75,7 @@ def ders_ara():
         print("[!] Aradığınız isimde bir ders bulunamadı.")
 
 def ders_guncelle():
-    print("\n--- DERS BİLGİSİ / NOT GÜNCELLE ---")
+    print("\n--- NOT GÜNCELLE ---")
     if not os.path.exists(dosya_adi):
         print("[!] Henüz kayıtlı hiçbir ders bulunmuyor.")
         return
