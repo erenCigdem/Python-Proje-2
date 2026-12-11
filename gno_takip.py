@@ -74,6 +74,89 @@ def ders_ara():
     if not bulundu:
         print("[!] Aradığınız isimde bir ders bulunamadı.")
 
+def ders_guncelle():
+    print("\n--- DERS BİLGİSİ / NOT GÜNCELLE ---")
+    if not os.path.exists(dosya_adi):
+        print("[!] Henüz kayıtlı hiçbir ders bulunmuyor.")
+        return
+
+    dersleri_listele()
+
+    with open(dosya_adi, "r", encoding="utf-8") as dosya:
+        satirlar = dosya.readlines()
+
+    if len(satirlar) == 0:
+        return
+
+    secilen_no = int(input("\nGüncellemek istediğiniz dersin numarasını (No) giriniz: "))
+
+    yeni_icerik = ""      
+    guncellendi = False   
+    no = 1                
+
+    for satir in satirlar:
+        if satir.strip() == "":
+            continue
+        parcalar = satir.strip().split("|")
+
+        if no == secilen_no:
+            print(f"\nSeçilen ders: {parcalar[0]} (Kredi: {parcalar[1]}, Vize: {parcalar[2]}, Final: {parcalar[3]})")
+            yeni_ad = input("Yeni ders adı: ").strip()
+            yeni_kredi = int(input("Yeni kredi: "))
+            yeni_vize = float(input("Yeni vize notu: "))
+            yeni_final = float(input("Yeni final notu: "))
+            yeni_icerik += f"{yeni_ad}|{yeni_kredi}|{yeni_vize}|{yeni_final}\n"
+            guncellendi = True
+        else:
+            yeni_icerik += satir.strip() + "\n"
+        no += 1
+
+    if guncellendi:
+        with open(dosya_adi, "w", encoding="utf-8") as dosya:
+            dosya.write(yeni_icerik)
+        print("\n[+] Ders bilgisi başarıyla güncellendi!")
+    else:
+        print("\n[!] Geçersiz ders numarası girdiniz!")
+
+def ders_sil():
+    print("\n--- DERS SİL ---")
+
+    if not os.path.exists(dosya_adi):
+        print("[!] Henüz kayıtlı hiçbir ders bulunmuyor.")
+        return
+
+    dersleri_listele()
+
+    with open(dosya_adi, "r", encoding="utf-8") as dosya:
+        satirlar = dosya.readlines()
+        if len(satirlar) == 0:
+            return
+
+    secilen_no = int(input("Silmek istediğiniz dersin numarasını (No) giriniz: "))
+
+    yeni_icerik = ""
+    silindi = False
+    no = 1
+
+    for satir in satirlar:
+        if satir.strip() == "":
+            continue
+        parcalar = satir.strip().split("|")
+
+        if no == secilen_no:
+            print(f"\n[-] '{parcalar[0]}' dersi siliniyor...")
+            silindi = True
+        else:
+            yeni_icerik += satir.strip() + "\n"
+        no += 1
+
+    if silindi:
+        with open(dosya_adi, "w", encoding="utf-8") as dosya:
+            dosya.write(yeni_icerik)
+        print("\n[+] Ders başarıyla silindi!")
+    else:
+        print("\n[!] Geçersiz ders numarası girdiniz!")
+
 def anamenu():
     while True:
         print("\n")
@@ -98,9 +181,9 @@ def anamenu():
         elif secim == "3":
             ders_ara()
         elif secim == "4":
-            print("\n>>> Güncelleme özelliği sonraki adımda eklenecek...")
+            ders_guncelle()
         elif secim == "5":
-            print("\n>>> Silme özelliği sonraki adımda eklenecek...")
+            ders_sil()
         elif secim == "6":
             print("\n>>> GNO hesaplama özelliği sonraki adımda eklenecek...")
         elif secim == "7":
